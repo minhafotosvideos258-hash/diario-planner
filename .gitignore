@@ -1,0 +1,10 @@
+# Configuração de cada escola (chaves do Firebase) — nunca sobe para o GitHub
+js/config.js
+# Dados exportados, planilhas e backups de escolas
+dados/
+*.xlsx
+*.csv
+.firebase/
+.firebaserc
+node_modules/
+.DS_Store
