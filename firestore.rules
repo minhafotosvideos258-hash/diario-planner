@@ -28,7 +28,7 @@ service cloud.firestore {
     function etapaOk(f, e) {
       return f.get(e, false) != true || (
         igual('notas', e) && igual('faltas', e) && igual('rec', e) && igual('parecer', e) &&
-        igual('dias', e) && igual('conteudo', e) && igual('ativ', e));
+        igual('dias', e) && igual('conteudo', e) && igual('ativ', e) && igual('faltasSemData', e));
     }
     function finalOk(f) {
       return f.get('final', false) != true ||
