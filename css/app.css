@@ -169,8 +169,8 @@ table.t input.larga { width: 100%; min-width: 240px; text-align: left; padding: 
 .login { max-width: 980px; margin: 30px auto; display: flex; background: var(--cor); border-radius: 18px; padding: 14px; box-shadow: 0 10px 24px rgba(0,0,0,.28); }
 .login .folhas { min-height: 560px; width: 100%; }
 .login form { display: flex; flex-direction: column; gap: 12px; }
-.logo-circ { width: 150px; height: 150px; border-radius: 50%; border: 3px dashed var(--dest); display: flex; align-items: center; justify-content: center; color: var(--dest); font-size: 12px; letter-spacing: 1px; overflow: hidden; background: transparent; }
-.logo-circ img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.logo-circ { width: 150px; height: 150px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center; color: var(--dest); font-size: 12px; letter-spacing: 1px; overflow: hidden; background: transparent; }
+.logo-circ img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.25)); }
 .carregando { padding: 60px; text-align: center; color: var(--suave); }
 
 /* ---------- impressão ---------- */

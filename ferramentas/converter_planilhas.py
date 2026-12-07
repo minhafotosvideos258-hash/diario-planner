@@ -36,7 +36,10 @@ avisos = []
 turmas_vistas = {}
 
 def turma_id(serie, letra): return f'{serie}{letra}'
+# 1º e 2º ano têm turmas A e B; do 3º ao 9º a turma é única (sem letra)
+def letra_da(serie, letra): return letra if serie <= 2 else ''
 def add_turma(serie, letra):
+    letra = letra_da(serie, letra)
     tid = turma_id(serie, letra)
     if tid not in turmas_vistas:
         turmas_vistas[tid] = {'id': tid, 'serie': serie, 'letra': letra}
@@ -60,10 +63,10 @@ def nota(tid, a):
     return out['notas'].setdefault(ch + '|' + a['id'], {'chave': ch, 'turmaId': tid, 'disc': 'ing', 'alunoId': a['id'], 'notas': {}, 'rec': {}, 'faltas': {}, 'faltasSemData': {}, 'parecer': {}})
 
 # Correções confirmadas pela escola (06/12/2026)
-CORRIGE_DATA = {('7A', 1, '02/11'): (4, 2), ('7A', 1, '09/11'): (11, 2)}  # (dia, mês)
+CORRIGE_DATA = {('7', 1, '02/11'): (4, 2), ('7', 1, '09/11'): (11, 2)}  # (dia, mês)
 # notas digitadas erradas na planilha: (turma, etapa, nº do aluno, atividade 0-7) -> nota
-CORRIGE_NOTA = {('8A', 4, 1, 0): '9,5'}
-FORCA_ETAPA = {('8A', '2026-02-02'): 1, ('3', '2026-02-02'): 1}
+CORRIGE_NOTA = {('8', 4, 1, 0): '9,5'}
+FORCA_ETAPA = {('8', '2026-02-02'): 1, ('3', '2026-02-02'): 1}
 
 def add_conteudo(dd, d, txt, origem, e_arq=None):
     fix = CORRIGE_DATA.get((dd['turmaId'], e_arq, d.strftime('%d/%m')))
@@ -222,6 +225,9 @@ for p in arquivos:
         for k in ed:
             if ed[k] is None: ed[k] = GEM_INI
 
+# todas as turmas da escola, mesmo sem planilha (ex.: 5º e 9º ano)
+for serie, letra in ((1, 'A'), (1, 'B'), (2, 'A'), (2, 'B'), (3, ''), (4, ''), (5, ''), (6, ''), (7, ''), (8, ''), (9, '')):
+    add_turma(serie, letra)
 # horário semanal deduzido das datas (dia da semana mais frequente e nº de aulas)
 from collections import Counter
 for dd in out['diarios'].values():

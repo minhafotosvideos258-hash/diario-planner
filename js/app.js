@@ -19,6 +19,8 @@ const SERIES = [
   [1, '#c0392b', 'ANOS INICIAIS'], [2, '#c0571a', 'ANOS INICIAIS'], [3, '#8a6d0b', 'ANOS INICIAIS'], [4, '#1e8449', 'ANOS INICIAIS'],
   [5, '#117a65', 'ANOS INICIAIS'], [6, '#2471a3', 'ANOS FINAIS'], [7, '#7d3c98', 'ANOS FINAIS'], [8, '#b0185a', 'ANOS FINAIS'], [9, '#6d4c41', 'ANOS FINAIS']
 ].map(([id, cor, nivel]) => ({ id, cor, nivel, label: id + 'º ANO', curto: id + 'º' }));
+// Lista padrão de turmas: 1º e 2º ano com A e B; do 3º ao 9º, turma única
+const PADRAO_TURMAS = [['1A', 1, 'A'], ['1B', 1, 'B'], ['2A', 2, 'A'], ['2B', 2, 'B'], ['3', 3, ''], ['4', 4, ''], ['5', 5, ''], ['6', 6, ''], ['7', 7, ''], ['8', 8, ''], ['9', 9, '']];
 const MOTIVOS = { '': 'Ativo', TR: 'Transferido', RM: 'Remanejado', DE: 'Desistente', OB: 'Óbito' };
 const PAPEIS = { admin: 'Escola / coordenação', professor: 'Professor(a)', responsavel: 'Responsável' };
 
@@ -147,10 +149,15 @@ function aplicarTema() {
   r.setProperty('--cor', S.escola.corCapa || '#1f3a6b');
   r.setProperty('--dest', S.escola.corDestaque || '#ffd75e');
   document.title = 'Diário de Classe · ' + (S.escola.nome || '');
+  let ic = document.querySelector('link[rel="icon"]'); if (!ic) { ic = document.createElement('link'); ic.rel = 'icon'; document.head.appendChild(ic); }
+  ic.href = logoSrc();
 }
 const espiral = () => '<div class="espiral" aria-hidden="true">' + '<i></i>'.repeat(14) + '</div>';
+// Logo: a enviada pela escola no painel; sem ela, a logo padrão do site (img/logo.webp)
+const LOGO_PADRAO = 'img/logo.webp';
+const logoSrc = () => S.escola.logo || LOGO_PADRAO;
 function logoHTML(tam = 150) {
-  return '<div class="logo-circ" style="width:' + tam + 'px;height:' + tam + 'px">' + (S.escola.logo ? '<img src="' + esc(S.escola.logo) + '" alt="Logo da escola">' : 'ESPAÇO PARA<br>A LOGO') + '</div>';
+  return '<div class="logo-circ" style="width:' + tam + 'px;height:' + tam + 'px"><img src="' + esc(logoSrc()) + '" alt="Logo da escola"></div>';
 }
 function seriesNoMenu(nivel) {
   const s = SERIES.filter(x => x.nivel === nivel).filter(x => isAdmin() || turmasDaSerie(x.id).length);
@@ -195,7 +202,7 @@ function casca(r) {
   return topo() + '<div class="mesa"><main class="caderno" id="conteudo"><div class="folhas">' + conteudo + '</div></main>' + abas(r.aba) + '</div>';
 }
 function cabImp(titulo, extra = '') {
-  return '<div class="so-imp"><div class="cab-imp">' + (S.escola.logo ? '<img src="' + esc(S.escola.logo) + '" alt="">' : '') +
+  return '<div class="so-imp"><div class="cab-imp"><img src="' + esc(logoSrc()) + '" alt="">' +
     '<div><b style="font-size:15px">' + esc(S.escola.nome) + '</b><br>' + esc(S.escola.endereco || '') + '<br><b>' + esc(titulo) + '</b> ' + extra + '</div></div></div>';
 }
 const assinaturas = (...nomes) => '<div class="assinaturas so-imp" style="display:none">' + nomes.map(n => '<div>' + esc(n) + '</div>').join('') + '</div>';
@@ -725,7 +732,7 @@ VIEWS.admin = {
         '<h3>Regras de avaliação</h3><div class="duas-col"><label class="campo">Pontos por etapa<input id="ePts" inputmode="decimal" value="' + esc(e.pontosEtapa || 25) + '" data-path="config/escola" data-f="pontosEtapa" data-tema="1"></label><label class="campo">Média para aprovação (%)<input id="eMed" inputmode="decimal" value="' + esc(e.mediaPct || 60) + '" data-path="config/escola" data-f="mediaPct" data-tema="1"></label></div>' +
         '<label class="campo">Frequência mínima (%)<input id="eFreq" inputmode="decimal" value="' + esc(e.freqMin || 75) + '" data-path="config/escola" data-f="freqMin" data-tema="1"></label>' +
         '<h3>Abas extras</h3><div class="duas-col"><label class="campo">Nome da aba extra 1<input id="eX10" value="' + esc(ex[10] || '') + '" placeholder="vazia = reservada" data-path="config/escola" data-f="seriesExtras.10" data-tema="1"></label><label class="campo">Nome da aba extra 2<input id="eX11" value="' + esc(ex[11] || '') + '" placeholder="vazia = reservada" data-path="config/escola" data-f="seriesExtras.11" data-tema="1"></label></div>' +
-        '</div><div style="display:flex;flex-direction:column;gap:12px;align-items:center"><div style="background:var(--cor);padding:20px;border-radius:12px">' + logoHTML(170) + '</div><label class="btn" for="eLogo">Enviar logo (PNG ou JPG)</label><input id="eLogo" type="file" accept="image/*" class="sr" data-chg="logo">' + (e.logo ? '<button class="btn perigo peq" data-act="tirarLogo">Remover logo</button>' : '') + '<p class="sub">A logo aparece na capa, no calendário e nas impressões.</p></div></div>';
+        '</div><div style="display:flex;flex-direction:column;gap:12px;align-items:center"><div style="background:var(--cor);padding:20px;border-radius:12px">' + logoHTML(170) + '</div><label class="btn" for="eLogo">Enviar logo (PNG ou JPG)</label><input id="eLogo" type="file" accept="image/*" class="sr" data-chg="logo">' + (e.logo ? '<button class="btn perigo peq" data-act="tirarLogo">Voltar para a logo padrão</button>' : '') + '<p class="sub">A logo aparece na tela de entrada, na capa, no calendário, nas impressões e no ícone da aba.</p></div></div>';
     }
     if (v.sec === 'etapas') {
       h = '<p>Ao fechar uma etapa, os professores não conseguem mais alterar frequência, notas, conteúdos e pareceres dela. A coordenação continua podendo corrigir.</p><div class="grade-btns">' +
@@ -734,6 +741,7 @@ VIEWS.admin = {
     }
     if (v.sec === 'turmas') {
       h = '<div class="cartao" style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap"><label class="campo">Série<select id="nSerie">' + SERIES.concat([10, 11].filter(n => (S.escola.seriesExtras || {})[n]).map(serieInfo)).map(s => '<option value="' + s.id + '">' + esc(s.label) + '</option>').join('') + '</select></label><label class="campo">Turma (letra)<input id="nLetra" maxlength="3" placeholder="A" style="width:90px"></label><button class="btn pri" data-act="novaTurma">Criar turma</button></div>' +
+        (PADRAO_TURMAS.some(([id]) => !turma(id)) ? '<div class="aviso">Faltam turmas da lista padrão da escola (1º A, 1º B, 2º A, 2º B, 3º ao 9º ano). <button class="btn pri peq" data-act="turmasPadrao">Criar as que faltam</button></div>' : '') +
         '<div class="tab-info" style="grid-template-columns:1fr 120px 200px"><div class="h">Turma</div><div class="h">Alunos</div><div class="h"></div>' +
         S.turmas.slice().sort((a, b) => a.serie - b.serie || String(a.letra).localeCompare(b.letra)).map(t => '<div><b>' + esc(nomeTurma(t)) + '</b></div><div>' + (v.contagem[t.id] || 0) + '</div><div style="display:flex;gap:6px"><a class="btn peq" href="#/admin/alunos/' + t.id + '">Alunos</a>' + (v.contagem[t.id] ? '' : '<button class="btn perigo peq" data-act="apagarTurma" data-t="' + t.id + '">Excluir</button>') + '</div>').join('') + '</div>';
     }
@@ -865,6 +873,10 @@ const ACT = {
     const id = s + l; if (S.turmas.some(t => t.id === id)) return toast('Essa turma já existe.');
     await S.store.set('turmas/' + id, { serie: s, letra: l, obs: '' }); S.turmas.push({ id, serie: s, letra: l, obs: '' }); toast('Turma ' + nomeTurma(turma(id)) + ' criada.'); route();
   },
+  async turmasPadrao() {
+    for (const [id, serie, letra] of PADRAO_TURMAS) if (!turma(id)) { await S.store.set('turmas/' + id, { serie, letra, obs: '' }); S.turmas.push({ id, serie, letra, obs: '' }); }
+    toast('Turmas criadas.'); route();
+  },
   async apagarTurma(el) { if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = 'Confirmar?'; return; } await S.store.del('turmas/' + el.dataset.t); S.turmas = S.turmas.filter(t => t.id !== el.dataset.t); route(); },
   async novoAluno() { const v = S.v, id = idNovo(), n = v.alunos.reduce((m, a) => Math.max(m, +a.numero || 0), 0) + 1; await S.store.set('alunos/' + id, { turmaId: v.tid, numero: n, nome: '', entrada: '', saida: '', motivo: '' }); await route(); const el = document.getElementById('ao-' + id); if (el) el.focus(); },
   async colarAlunos() {
@@ -986,9 +998,9 @@ function telaLogin(msg = '') {
   const demo = MODO === 'demo';
   const dir = demo
     ? '<h1>Entrar (demonstração)</h1><p>Escolha como quer testar o diário. Cada perfil vê só o que é dele.</p>' +
-      '<button class="btn pri" style="min-height:56px" data-login="escola@demo">Escola / coordenação<br><small style="font-weight:400">vê e configura tudo</small></button>' +
-      '<button class="btn" style="min-height:56px" data-login="professor@demo">Professor(a) de Inglês<br><small style="font-weight:400">6º A, 6º B e 1º A</small></button>' +
-      '<button class="btn" style="min-height:56px" data-login="responsavel@demo">Responsável<br><small style="font-weight:400">vê o boletim do filho</small></button>' +
+      '<button class="btn pri" style="min-height:56px;flex-direction:column;gap:2px" data-login="escola@demo">Escola / coordenação<br><small style="font-weight:400">vê e configura tudo</small></button>' +
+      '<button class="btn" style="min-height:56px;flex-direction:column;gap:2px" data-login="professor@demo">Professor(a) de Inglês<br><small style="font-weight:400">6º, 7º e 1º A</small></button>' +
+      '<button class="btn" style="min-height:56px;flex-direction:column;gap:2px" data-login="responsavel@demo">Responsável<br><small style="font-weight:400">vê o boletim do filho</small></button>' +
       '<p class="sub">Para usar de verdade, com login e dados online, siga o LEIA-ME e preencha o arquivo js/config.js.</p>'
     : '<h1>Entrar no diário</h1>' + (msg ? '<div class="aviso erro">' + esc(msg) + '</div>' : '') +
       '<form id="fLogin"><label class="campo">E-mail<input id="lEmail" type="email" autocomplete="username" required></label><label class="campo">Senha<input id="lSenha" type="password" autocomplete="current-password" minlength="6" required></label>' +
@@ -997,7 +1009,7 @@ function telaLogin(msg = '') {
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn peq" data-login-novo="1">Primeiro acesso (criar senha)</button><button class="btn peq" data-login-esqueci="1">Esqueci a senha</button></div>' +
       '<p class="sub">Use o e-mail cadastrado pela escola. Professores e responsáveis precisam ser cadastrados pela coordenação antes do primeiro acesso.</p>';
   app.innerHTML = (demo ? '<div class="faixa-demo">MODO DEMONSTRAÇÃO: os dados ficam só neste navegador.</div>' : '') +
-    '<div class="login"><div class="folhas"><section class="pagina capa-esq">' + '<div class="logo-circ">DIÁRIO<br>DE CLASSE</div><div style="font-size:72px;font-weight:700;line-height:1">' + C.ANO + '</div><div style="color:#c9daf8;letter-spacing:4px">DIÁRIO DE CLASSE ONLINE</div></section>' + espiral() + '<section class="pagina" style="justify-content:center">' + dir + '</section></div></div>';
+    '<div class="login"><div class="folhas"><section class="pagina capa-esq">' + '<div class="logo-circ"><img src="' + LOGO_PADRAO + '" alt="Logo da escola"></div><div style="font-size:72px;font-weight:700;line-height:1">' + C.ANO + '</div><div style="color:#c9daf8;letter-spacing:4px">DIÁRIO DE CLASSE ONLINE</div></section>' + espiral() + '<section class="pagina" style="justify-content:center">' + dir + '</section></div></div>';
   app.querySelectorAll('[data-login]').forEach(b => b.addEventListener('click', () => S.store.entrarDemo(b.dataset.login)));
   const f = document.getElementById('fLogin');
   if (f) f.addEventListener('submit', async e => { e.preventDefault(); try { await S.store.entrar(document.getElementById('lEmail').value.trim(), document.getElementById('lSenha').value); } catch (er) { telaLogin(erroAuth(er)); } });

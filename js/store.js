@@ -71,18 +71,20 @@ function seedDemo() {
     corCapa: '#1f3a6b', corDestaque: '#ffd75e', logo: '', pontosEtapa: 25, mediaPct: 60, freqMin: 75, seriesExtras: {}
   });
   put('config/etapas', { fechadas: { '1': true, '2': true, '3': true } });
-  [['6A', 6, 'A'], ['6B', 6, 'B'], ['1A', 1, 'A'], ['1B', 1, 'B']].forEach(([id, s, l]) => put('turmas/' + id, { serie: s, letra: l, obs: '' }));
+  // Turmas da escola: 1º e 2º ano têm A e B; do 3º ao 9º, turma única
+  [['1A', 1, 'A'], ['1B', 1, 'B'], ['2A', 2, 'A'], ['2B', 2, 'B'], ['3', 3, ''], ['4', 4, ''], ['5', 5, ''], ['6', 6, ''], ['7', 7, ''], ['8', 8, ''], ['9', 9, '']]
+    .forEach(([id, s, l]) => put('turmas/' + id, { serie: s, letra: l, obs: '' }));
   const alunos6A = [];
   for (let i = 1; i <= 12; i++) {
-    const id = 'demo6A' + i;
+    const id = 'demo6-' + i;
     alunos6A.push(id);
-    put('alunos/' + id, { turmaId: '6A', numero: i, nome: 'ALUNO EXEMPLO ' + String(i).padStart(2, '0'), entrada: '', saida: '', motivo: '' });
+    put('alunos/' + id, { turmaId: '6', numero: i, nome: 'ALUNO EXEMPLO ' + String(i).padStart(2, '0'), entrada: '', saida: '', motivo: '' });
   }
-  docs['alunos/demo6A12'].saida = '2026-11-03'; docs['alunos/demo6A12'].motivo = 'TR';
-  for (let i = 1; i <= 8; i++) put('alunos/demo6B' + i, { turmaId: '6B', numero: i, nome: 'ALUNO EXEMPLO ' + String(i).padStart(2, '0'), entrada: '', saida: '', motivo: '' });
+  docs['alunos/demo6-12'].saida = '2026-11-03'; docs['alunos/demo6-12'].motivo = 'TR';
+  for (let i = 1; i <= 8; i++) put('alunos/demo7-' + i, { turmaId: '7', numero: i, nome: 'ALUNO EXEMPLO ' + String(i).padStart(2, '0'), entrada: '', saida: '', motivo: '' });
   put('perfis/escola@demo', { papel: 'admin', nome: 'Coordenação (demonstração)' });
-  put('perfis/professor@demo', { papel: 'professor', nome: 'Professor(a) de Inglês (demonstração)', registro: 'Registro nº 000000', atribuicoes: ['6A|ing', '6B|ing', '1A|ing'], turmas: ['6A', '6B', '1A'] });
-  put('perfis/responsavel@demo', { papel: 'responsavel', nome: 'Responsável (demonstração)', alunos: ['demo6A1'], turmasFilhos: ['6A'] });
+  put('perfis/professor@demo', { papel: 'professor', nome: 'Professor(a) de Inglês (demonstração)', registro: 'Registro nº 000000', atribuicoes: ['6|ing', '7|ing', '1A|ing'], turmas: ['6', '7', '1A'] });
+  put('perfis/responsavel@demo', { papel: 'responsavel', nome: 'Responsável (demonstração)', alunos: ['demo6-1'], turmasFilhos: ['6'] });
   // Diário de exemplo: 6º A – Língua Inglesa, segunda (2 geminadas) e quarta (1)
   const dias = { '1': {}, '2': {}, '3': {}, '4': {} }, conteudo = { '4': {} };
   const fim = new Date(Math.min(hoje(), D(12, 16)));
@@ -95,8 +97,8 @@ function seedDemo() {
   }
   const exemplos = ['Simple Present – frases afirmativas', 'Vocabulário: rotina diária', 'Leitura e interpretação de texto'];
   Object.keys(dias['4']).slice(0, 3).forEach((d, i) => { conteudo['4'][d] = { txt: exemplos[i], bncc: i === 2 ? 'EF06LI07' : '' }; });
-  put('diarios/6A|ing', {
-    chave: '6A|ing', turmaId: '6A', disc: 'ing', prof: 'professor@demo', horario: { '1': 2, '3': 1 }, dias, conteudo,
+  put('diarios/6|ing', {
+    chave: '6|ing', turmaId: '6', disc: 'ing', prof: 'professor@demo', horario: { '1': 2, '3': 1 }, dias, conteudo,
     ativ: {
       '1': { '0': { desc: 'Avaliação bimestral', val: '10' }, '1': { desc: 'Trabalho', val: '10' }, '2': { desc: 'Participação', val: '5' } },
       '2': { '0': { desc: 'Avaliação bimestral', val: '10' }, '1': { desc: 'Trabalho', val: '10' }, '2': { desc: 'Participação', val: '5' } },
@@ -112,7 +114,7 @@ function seedDemo() {
     nt['4'] = { '0': String(Math.max(0, notas[i][0] - 1)) };
     const faltas = { '4': {} };
     if (i === 1 || i === 5) Object.keys(dias['4']).slice(1, i === 5 ? 6 : 2).forEach(d => { faltas['4'][d + '#0'] = true; });
-    put('notas/6A|ing|' + id, { chave: '6A|ing', turmaId: '6A', disc: 'ing', alunoId: id, notas: nt, faltas, rec: i === 10 ? { '3': '15' } : {}, parecer: {} });
+    put('notas/6|ing|' + id, { chave: '6|ing', turmaId: '6', disc: 'ing', alunoId: id, notas: nt, faltas, rec: i === 10 ? { '3': '15' } : {}, parecer: {} });
   });
   return { docs };
 }
