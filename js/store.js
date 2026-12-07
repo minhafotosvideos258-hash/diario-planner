@@ -67,7 +67,7 @@ function seedDemo() {
   const docs = {};
   const put = (p, d) => { docs[p] = d; };
   put('config/escola', {
-    nome: 'NOME DA UNIDADE DE ENSINO', endereco: 'Endereço da unidade de ensino',
+    nome: 'INSTITUTO EDUCACIONAL NOSSO LAR', endereco: 'Endereço da unidade de ensino',
     corCapa: '#1f3a6b', corDestaque: '#ffd75e', logo: '', pontosEtapa: 25, mediaPct: 60, freqMin: 75, seriesExtras: {}
   });
   put('config/etapas', { fechadas: { '1': true, '2': true, '3': true } });
@@ -122,6 +122,9 @@ function seedDemo() {
 function demoStore() {
   let dados = lerDemo();
   if (!dados) { dados = seedDemo(); gravarDemo(dados); }
+  // demonstrações antigas: troca o nome provisório pelo nome padrão
+  const esc0 = dados.docs['config/escola'];
+  if (esc0 && esc0.nome === 'NOME DA UNIDADE DE ENSINO') { esc0.nome = 'INSTITUTO EDUCACIONAL NOSSO LAR'; gravarDemo(dados); }
   let cb = null;
   const sess = () => { try { return sessionStorage.getItem(KEY + '-user'); } catch (e) { return null; } };
   const setSess = v => { try { if (v) sessionStorage.setItem(KEY + '-user', v); else sessionStorage.removeItem(KEY + '-user'); } catch (e) {} };

@@ -1059,7 +1059,7 @@ async function iniciar() {
       return;
     }
     let [escola, et, turmas] = await Promise.all([S.store.get('config/escola'), S.store.get('config/etapas'), S.store.query('turmas')]);
-    if (!escola && isAdmin()) { escola = { nome: 'NOME DA UNIDADE DE ENSINO', endereco: '', corCapa: '#1f3a6b', corDestaque: '#ffd75e', logo: '', pontosEtapa: 25, mediaPct: 60, freqMin: 75, seriesExtras: {} }; await S.store.set('config/escola', escola); }
+    if (!escola && isAdmin()) { escola = { nome: 'INSTITUTO EDUCACIONAL NOSSO LAR', endereco: '', corCapa: '#1f3a6b', corDestaque: '#ffd75e', logo: '', pontosEtapa: 25, mediaPct: 60, freqMin: 75, seriesExtras: {} }; await S.store.set('config/escola', escola); }
     if (!et && isAdmin()) { et = { fechadas: {} }; await S.store.set('config/etapas', et); }
     S.escola = escola || { nome: 'Diário de Classe' }; S.fechadas = (et && et.fechadas) || {}; S.turmas = turmas;
     aplicarTema();
