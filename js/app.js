@@ -290,10 +290,11 @@ async function carregarFilhos() {
 
 // ---------- CALENDÁRIO LETIVO
 function mesHTML(m, opts = {}) {
-  const first = new Date(C.ANO, m - 1, 1).getDay(), nd = new Date(C.ANO, m, 0).getDate(), T = C.hoje();
+  const K = opts.cal || C.CAL;
+  const first = new Date(K.ANO, m - 1, 1).getDay(), nd = new Date(K.ANO, m, 0).getDate(), T = C.hoje();
   let cells = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(w => '<span class="wd">' + w + '</span>').join('') + '<span></span>'.repeat(first), cont = 0;
   for (let d = 1; d <= nd; d++) {
-    const dt = C.D(m, d), ev = C.evento(dt), L = C.letivo(dt);
+    const dt = K.D(m, d), ev = K.evento(dt), L = K.letivo(dt);
     let cls = L ? 'd-let' : ''; if (ev) cls += ' d-' + ev.t; if (+dt === +T) cls += ' d-hoje';
     const tit = C.pad(d) + '/' + C.pad(m) + (ev ? ' – ' + ev.s : L ? ' – dia letivo' : '');
     if (opts.cel) { const r = opts.cel(dt, cls, tit); cells += r.html; cont += r.n; }
@@ -302,21 +303,25 @@ function mesHTML(m, opts = {}) {
   return '<div class="mes"><header>' + C.MESES[m - 1] + '<span>' + cont + (opts.unid || '') + '</span></header><div class="dias">' + cells + '</div></div>';
 }
 VIEWS.calendario = {
-  load() {},
-  draw() {
-    const esq = '<div class="titulo-linha sublinhado">' + logoHTML(46) + '<div><h1>CALENDÁRIO LETIVO ' + C.ANO + '</h1><div class="sub">' + esc(S.escola.nome) + ' · Ensino Fundamental (Anos Iniciais e Anos Finais) · ' + C.TOTAL_DIAS + ' dias letivos</div></div><div class="dir nao-imp"><button class="btn peq" data-act="imprimir">Imprimir</button></div></div>' +
-      '<div class="meses">' + C.MESES.map((_, i) => mesHTML(i + 1)).join('') + '</div><div class="sub">Passe o mouse (ou toque) em um dia para ver o evento. O dia de hoje tem contorno vermelho.</div>';
+  load(v) { v.ano = +v.p[0] || C.ANO_ATIVO; v.K = C.criarCalendario(v.ano) || C.CAL; v.ano = v.K.ANO; },
+  draw(v) {
+    const K = v.K, ativo = K.ANO === C.ANO_ATIVO;
+    const anos = '<div class="chips nao-imp">' + C.ANOS.map(a => '<a class="chip' + (a === K.ANO ? ' on' : '') + '" href="#/calendario/' + a + '">' + a + (a === C.ANO_ATIVO ? ' (em uso)' : '') + '</a>').join('') + '</div>';
+    const esq = '<div class="titulo-linha sublinhado">' + logoHTML(46) + '<div><h1>CALENDÁRIO LETIVO ' + K.ANO + '</h1><div class="sub">' + esc(S.escola.nome) + ' · Ensino Fundamental (Anos Iniciais e Anos Finais) · ' + K.TOTAL_DIAS + ' dias letivos</div></div><div class="dir">' + anos + '<button class="btn peq nao-imp" data-act="imprimir">Imprimir</button></div></div>' +
+      (K.situacao === 'proposta' ? '<div class="aviso"><b>Proposta de calendário ' + K.ANO + '.</b> Confira com a direção antes de usar. O diário continua usando o calendário de ' + C.ANO_ATIVO + ' até a virada do ano letivo.</div>' : '') +
+      '<div class="meses">' + C.MESES.map((_, i) => mesHTML(i + 1, { cal: K })).join('') + '</div><div class="sub">Passe o mouse (ou toque) em um dia para ver o evento. O dia de hoje tem contorno vermelho.</div>';
     const leg = '<div class="legenda">' + C.LEGENDA.map(([c, t]) => '<span><span class="sw d-' + c + '" style="' + (c === 'let' ? 'background:var(--creme);border:1px solid #ddd' : '') + '"></span>' + t + '</span>').join('') + '</div>';
-    const porMes = C.MESES.map((m, i) => { let n = 0; for (let d = 1; d <= new Date(C.ANO, i + 1, 0).getDate(); d++) if (C.letivo(C.D(i + 1, d))) n++; return [m.slice(0, 3), n]; });
+    const porMes = C.MESES.map((m, i) => [m.slice(0, 3), K.PORMES[i]]);
     const dir = '<h3>LEGENDA</h3>' + leg +
       '<h3>ETAPAS LETIVAS</h3><div class="tab-info" style="grid-template-columns:50px 1fr 50px 70px"><div class="h">Etapa</div><div class="h">Período</div><div class="h">Dias</div><div class="h">C. horária</div>' +
-      C.ETAPAS.map(E => '<div>' + E.n + 'ª' + (S.fechadas[E.n] ? ' 🔒' : '') + '</div><div>' + E.per + '</div><div>' + E.dias + '</div><div>' + E.horas + 'h</div>').join('') +
-      '<div class="h" style="grid-column:span 2;text-align:right">TOTAL</div><div class="h">' + C.TOTAL_DIAS + '</div><div class="h">' + C.TOTAL_HORAS + 'h</div></div>' +
+      K.ETAPAS.map(E => '<div>' + E.n + 'ª' + (ativo && S.fechadas[E.n] ? ' 🔒' : '') + '</div><div>' + E.per + '</div><div>' + E.dias + '</div><div>' + E.horas + 'h</div>').join('') +
+      '<div class="h" style="grid-column:span 2;text-align:right">TOTAL</div><div class="h">' + K.TOTAL_DIAS + '</div><div class="h">' + K.TOTAL_HORAS + 'h</div></div>' +
       '<div class="duas-col"><div><h3>DIAS LETIVOS POR MÊS</h3><div class="tab-info" style="grid-template-columns:repeat(4,1fr);text-align:center">' + porMes.map(([m, n]) => '<div><b style="color:var(--cor)">' + m + '</b><br>' + n + '</div>').join('') + '</div></div>' +
-      '<div><h3>SÁBADOS LETIVOS</h3><div class="tab-info" style="grid-template-columns:46px 1fr">' + C.SABADOS.map(s => '<div>' + s[0] + '</div><div>' + s[1] + ' <i>(' + s[2] + ')</i></div>').join('') + '</div></div></div>' +
+      '<div><h3>SÁBADOS LETIVOS</h3><div class="tab-info" style="grid-template-columns:46px 1fr">' + K.SABADOS.map(s => '<div>' + s[0] + '</div><div>' + esc(s[1]) + ' <i>(' + s[2] + ')</i></div>').join('') + '</div></div></div>' +
       '<h3>DIAS LETIVOS SEMANAIS + REPOSIÇÃO</h3><div class="tab-info" style="grid-template-columns:70px 44px 1fr 34px"><div class="h">Dia</div><div class="h">Dias</div><div class="h">Reposição</div><div class="h">=</div>' +
-      C.SEMANAIS.map(s => '<div>' + s[0] + '</div><div>' + s[1] + '</div><div>' + s[2] + '</div><div><b>' + s[3] + '</b></div>').join('') + '</div>' +
-      '<h3>OUTRAS INFORMAÇÕES</h3><div style="font-size:13px;line-height:1.6">Hino Nacional (Lei nº 12.031/2009): executado toda <b>sexta-feira</b>.<br>Conselho de Classe: <b>' + C.CONSELHO + '</b>' + (isResp() ? '' : ' · <a href="#/conselhos">atas do Conselho de Classe</a>') + '<br>' + esc(S.escola.endereco || '') + '</div>';
+      K.SEMANAIS.map(s => '<div>' + s[0] + '</div><div>' + s[1] + '</div><div>' + s[2] + '</div><div><b>' + s[3] + '</b></div>').join('') + '</div>' +
+      '<h3>OUTRAS INFORMAÇÕES</h3><div style="font-size:13px;line-height:1.6">Hino Nacional (Lei nº 12.031/2009): executado toda <b>sexta-feira</b>.<br>Conselho de Classe: <b>' + K.CONSELHO + '</b>' + (isResp() || !ativo ? '' : ' · <a href="#/conselhos">atas do Conselho de Classe</a>') + '<br>Recuperação final: <b>' + K.RECUPERACAO + '</b><br>' + esc(S.escola.endereco || '') + '</div>' +
+      (K.observacoes.length ? '<h3>OBSERVAÇÕES SOBRE ' + K.ANO + '</h3><ul style="font-size:13px;line-height:1.5;margin:0;padding-left:18px">' + K.observacoes.map(o => '<li>' + esc(o) + '</li>').join('') + '</ul>' : '');
     return { esq, dir, esqStyle: 'flex:1.25', aba: isResp() ? 'cal' : null };
   }
 };
@@ -696,7 +701,7 @@ VIEWS.conselho = {
     const c = v.docs['conselho/' + v.tt.id], p = 'conselho/' + v.tt.id, ro = isAdmin() ? '' : 'readonly';
     const unica = '<div class="titulo-linha nao-imp"><a class="btn peq" href="#/turma/' + v.tt.id + '">‹ ' + esc(nomeTurma(v.tt)) + '</a><div class="dir"><button class="btn peq" data-act="imprimir">Imprimir ata</button></div></div>' + cabImp('ATA DO CONSELHO DE CLASSE', '· ' + nomeTurma(v.tt)) +
       '<h1>ATA DO CONSELHO DE CLASSE · ' + esc(nomeTurma(v.tt)) + '</h1>' + (isAdmin() ? '' : '<div class="aviso">Somente a coordenação edita a ata.</div>') +
-      '<div class="duas-col"><label class="campo">Data<input id="cData" type="date" value="' + esc(c.data || C.ANO + '-12-09') + '" data-path="' + p + '" data-f="data" data-noredraw="1" ' + ro + '></label><label class="campo">Participantes<input id="cPart" value="' + esc(c.participantes || '') + '" data-path="' + p + '" data-f="participantes" data-noredraw="1" ' + ro + ' placeholder="Direção, coordenação, professores…"></label></div>' +
+      '<div class="duas-col"><label class="campo">Data<input id="cData" type="date" value="' + esc(c.data || C.ANO + '-' + C.CONSELHO.split('/').reverse().join('-')) + '" data-path="' + p + '" data-f="data" data-noredraw="1" ' + ro + '></label><label class="campo">Participantes<input id="cPart" value="' + esc(c.participantes || '') + '" data-path="' + p + '" data-f="participantes" data-noredraw="1" ' + ro + ' placeholder="Direção, coordenação, professores…"></label></div>' +
       '<label class="campo" for="cTexto">Registro da reunião</label><textarea id="cTexto" class="pautado" style="min-height:420px" data-path="' + p + '" data-f="texto" data-noredraw="1" ' + ro + ' placeholder="Análise da turma, alunos em situação de atenção, encaminhamentos, decisões…">' + esc(c.texto || '') + '</textarea>' +
       assinaturas('Direção', 'Coordenação pedagógica', 'Secretaria');
     return { unica, aba: v.tt.serie };
