@@ -999,7 +999,7 @@ function telaLogin(msg = '') {
   const dir = demo
     ? '<h1>Entrar (demonstração)</h1><p>Escolha como quer testar o diário. Cada perfil vê só o que é dele.</p>' +
       '<button class="btn pri" style="min-height:56px;flex-direction:column;gap:2px" data-login="escola@demo">Escola / coordenação<br><small style="font-weight:400">vê e configura tudo</small></button>' +
-      '<button class="btn" style="min-height:56px;flex-direction:column;gap:2px" data-login="professor@demo">Professor(a) de Inglês<br><small style="font-weight:400">6º, 7º e 1º A</small></button>' +
+      '<button class="btn" style="min-height:56px;flex-direction:column;gap:2px" data-login="professor@demo">Professor(a) de Inglês<br><small style="font-weight:400">todas as turmas, do 1º ao 9º ano</small></button>' +
       '<button class="btn" style="min-height:56px;flex-direction:column;gap:2px" data-login="responsavel@demo">Responsável<br><small style="font-weight:400">vê o boletim do filho</small></button>' +
       '<p class="sub">Para usar de verdade, com login e dados online, siga o LEIA-ME e preencha o arquivo js/config.js.</p>'
     : '<h1>Entrar no diário</h1>' + (msg ? '<div class="aviso erro">' + esc(msg) + '</div>' : '') +

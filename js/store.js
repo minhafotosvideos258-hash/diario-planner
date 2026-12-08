@@ -59,8 +59,9 @@ async function fbStore() {
 }
 
 // ------------------------------------------------------- Modo demonstração
-const KEY = 'diario-escolar-demo-v1';
-function lerDemo() { try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {} return null; }
+const KEY = 'diario-escolar-demo-v2';  // v2: turmas 1º A/B, 2º A/B e 3º ao 9º
+function lerDemo() {
+  try { localStorage.removeItem('diario-escolar-demo-v1'); sessionStorage.removeItem('diario-escolar-demo-v1-user'); } catch (e) {} try { const r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {} return null; }
 function gravarDemo(d) { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
 
 function seedDemo() {
@@ -82,8 +83,9 @@ function seedDemo() {
   }
   docs['alunos/demo6-12'].saida = '2026-11-03'; docs['alunos/demo6-12'].motivo = 'TR';
   for (let i = 1; i <= 8; i++) put('alunos/demo7-' + i, { turmaId: '7', numero: i, nome: 'ALUNO EXEMPLO ' + String(i).padStart(2, '0'), entrada: '', saida: '', motivo: '' });
+  const TODAS = ['1A', '1B', '2A', '2B', '3', '4', '5', '6', '7', '8', '9'];
   put('perfis/escola@demo', { papel: 'admin', nome: 'Coordenação (demonstração)' });
-  put('perfis/professor@demo', { papel: 'professor', nome: 'Professor(a) de Inglês (demonstração)', registro: 'Registro nº 000000', atribuicoes: ['6|ing', '7|ing', '1A|ing'], turmas: ['6', '7', '1A'] });
+  put('perfis/professor@demo', { papel: 'professor', nome: 'Professor(a) de Inglês (demonstração)', registro: 'Registro nº 000000', atribuicoes: TODAS.map(t => t + '|ing'), turmas: TODAS });
   put('perfis/responsavel@demo', { papel: 'responsavel', nome: 'Responsável (demonstração)', alunos: ['demo6-1'], turmasFilhos: ['6'] });
   // Diário de exemplo: 6º A – Língua Inglesa, segunda (2 geminadas) e quarta (1)
   const dias = { '1': {}, '2': {}, '3': {}, '4': {} }, conteudo = { '4': {} };
